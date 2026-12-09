@@ -13,10 +13,11 @@ overview with another user.
 The page SHALL default to the current-month window when no date
 parameters are present, render only the month preset chips next
 to a calendar toggle that opens the custom from/to/account
-filter form, and place the Last year and All time quick ranges
-inside that form. No separate summary of the active window is
-shown — the active chip or the form's fields convey it. All
-time SHALL be an explicit range starting 2000-01-01.
+filter form, and place the Last year, Last calendar year and
+All time quick ranges inside that form. No separate summary of
+the active window is shown — the active chip or the form's
+fields convey it. All time SHALL be an explicit range starting
+2000-01-01.
 
 #### Scenario: Bare visit defaults to the current month
 
@@ -36,7 +37,15 @@ time SHALL be an explicit range starting 2000-01-01.
   chips
 - **THEN** the from/to/account filter form expands beneath the
   chips, showing the effective window in its fields plus Last
-  year and All time quick-range buttons
+  year, Last calendar year and All time quick-range buttons
+
+#### Scenario: Last calendar year covers the previous calendar
+  year
+
+- **WHEN** the user clicks Last calendar year inside the filter
+  form
+- **THEN** the overview reloads for January 1 through December
+  31 of the previous calendar year
 
 #### Scenario: All time quick range covers all history
 

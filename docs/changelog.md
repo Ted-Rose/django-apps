@@ -1,6 +1,10 @@
 # google_api
 
 ## Changelog
+46. The Categories page's filter form gains a "Last calendar
+    year" quick range — it shows last year's spending per
+    category broken down month by month (Jan–Dec), while "Last
+    year" keeps its rolling twelve-month window
 45. Fixed the thin white line under the blue header on the home
     page (and stray extra space at the top/bottom of the other
     apps): finance's navbar styles were leaking onto every page —

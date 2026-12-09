@@ -323,7 +323,28 @@ describe('CategoryOverview', () => {
   });
 
   it('applies the Last calendar year range from the form', async () => {
-    mockedApiGet.mockResolvedValue(makeOverview());
+    // Non-January bounds so the expected URL is unambiguous —
+    // mid-year the two year presets cover different windows.
+    mockedApiGet.mockResolvedValue(
+      makeOverview({
+        periods: [
+          {
+            label: 'Last year',
+            key: 'lastYear',
+            date_from: '2024-07-01',
+            date_to: '2025-06-30',
+            active: false,
+          },
+          {
+            label: 'Last calendar year',
+            key: 'lastCalendarYear',
+            date_from: '2024-01-01',
+            date_to: '2024-12-31',
+            active: false,
+          },
+        ],
+      }),
+    );
     renderOverview();
     fireEvent.click(
       await screen.findByRole('button', { name: 'Set dates and account' }),

@@ -390,7 +390,7 @@ flagged `excluded`.
   requisitions, reads the session and mutates the DB, then
   redirects into the SPA.
 - `GET /api/finance/categories/overview/` returns `periods` (the
-  preset chips incl. `lastYear` — the round 12 months ending with
+  presets incl. `lastYear` — the round 12 months ending with
   last calendar month — and `lastCalendarYear`, the previous
   calendar year Jan–Dec; in January the two coincide) plus
   `monthly` (per-category spend per

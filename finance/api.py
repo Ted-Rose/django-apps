@@ -1089,8 +1089,9 @@ def category_overview(request,
         total = totals[row['currency']]['spent']
         row['share'] = row['spent'] / total * 100 if total else 0
 
-    # Same window grouped per calendar month — the SPA's "Last
-    # year" matrix. Spending only: groups with no outgoing money
+    # Same window grouped per calendar month — the SPA's
+    # whole-month-presets matrix. Spending only: groups with no
+    # outgoing money
     # get no row; excluded categories keep a muted row but feed
     # no totals, matching the main table.
     monthly_grouped = (
