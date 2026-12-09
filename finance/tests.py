@@ -2199,6 +2199,60 @@ class CategoryOverviewViewTests(TestCase):
             Decimal('10.00'),
         )
 
+    def test_last_calendar_year_preset_and_monthly_breakdown(self):
+        today = timezone.now().date()
+        last_year = today.year - 1
+        cat = make_category(self.user, 'Groceries')
+        tx = make_transaction(
+            self.account, 't-1', '-10.00',
+            booking_date=date(last_year, 6, 15),
+        )
+        make_assignment(self.user, tx, cat)
+        # This year's spend is outside the calendar-year window.
+        make_transaction(self.account, 't-new', '-99.00')
+        self.client.force_login(self.user)
+
+        body = self.client.get(
+            '/api/finance/categories/overview/'
+        ).json()
+        preset = next(
+            p
+            for p in body['periods']
+            if p['key'] == 'lastCalendarYear'
+        )
+        self.assertEqual(preset['date_from'], f'{last_year}-01-01')
+        self.assertEqual(preset['date_to'], f'{last_year}-12-31')
+        self.assertFalse(preset['active'])
+
+        # Selecting the preset's window marks it active and yields
+        # the twelve calendar months as matrix columns.
+        body = self.client.get(
+            '/api/finance/categories/overview/'
+            f'?from={preset["date_from"]}&to={preset["date_to"]}'
+        ).json()
+        preset = next(
+            p
+            for p in body['periods']
+            if p['key'] == 'lastCalendarYear'
+        )
+        self.assertTrue(preset['active'])
+        monthly = body['monthly']
+        self.assertEqual(len(monthly['months']), 12)
+        self.assertEqual(monthly['months'][0], f'{last_year}-01')
+        self.assertEqual(monthly['months'][-1], f'{last_year}-12')
+        self.assertEqual(len(monthly['rows']), 1)
+        row = monthly['rows'][0]
+        self.assertEqual(row['category_name'], 'Groceries')
+        month_key = f'{last_year}-06'
+        self.assertEqual(
+            Decimal(row['months'][month_key]), Decimal('10.00')
+        )
+        self.assertEqual(Decimal(row['total']), Decimal('10.00'))
+        self.assertEqual(
+            Decimal(monthly['totals']['EUR']['months'][month_key]),
+            Decimal('10.00'),
+        )
+
     def test_bare_request_defaults_to_current_month(self):
         # One transaction this month, one older — the bare URL
         # only sees the current month's row and marks the

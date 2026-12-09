@@ -36,7 +36,11 @@ import './transactions.css';
 
 /** The wide presets that only appear inside the filter form —
     the chip row keeps just the month shortcuts. */
-const FORM_ONLY_PERIODS = new Set(['lastYear', 'allTime']);
+const FORM_ONLY_PERIODS = new Set(['lastYear', 'lastCalendarYear', 'allTime']);
+
+/** Presets whose window maps onto whole months — the per-month
+    matrix only shows under one of these. */
+const MONTHLY_PERIODS = new Set(['lastYear', 'lastCalendarYear']);
 
 /** Local-time `YYYY-MM-DD` — `toISOString()` would shift a day
     in positive UTC offsets. */
@@ -53,7 +57,8 @@ const localIso = (date: Date) =>
  * in the URL (the template's GET form + preset hrefs become
  * `useSearchParams` writes); a bare URL defaults to the current
  * month server-side, the month presets render as chips and the
- * wider Last year/All time ranges live inside the filter form —
+ * wider Last year/Last calendar year/All time ranges live inside
+ * the filter form —
  * "All time" sends an explicit 2000-01-01 start since empty
  * dates now mean "this month". The table groups rows + totals by
  * currency exactly like the template's `totals` dict.
@@ -177,7 +182,9 @@ export default function CategoryOverview() {
   /** Wide quick ranges inside the filter form — the presets that
       don't earn a chip. "All time" sends an explicit 2000 start:
       empty dates would hit the current-month default. */
-  const selectQuickRange = (key: 'lastYear' | 'allTime') => {
+  const selectQuickRange = (
+    key: 'lastYear' | 'lastCalendarYear' | 'allTime',
+  ) => {
     const preset = data?.periods.find((p) => p.key === key);
     let dateFrom = preset?.date_from ?? '';
     let dateTo = preset?.date_to ?? '';
@@ -188,6 +195,9 @@ export default function CategoryOverview() {
       if (key === 'allTime') {
         dateFrom = '2000-01-01';
         dateTo = localIso(now);
+      } else if (key === 'lastCalendarYear') {
+        dateFrom = `${now.getFullYear() - 1}-01-01`;
+        dateTo = `${now.getFullYear() - 1}-12-31`;
       } else {
         dateFrom = localIso(
           new Date(now.getFullYear(), now.getMonth() - 12, 1),
@@ -211,7 +221,7 @@ export default function CategoryOverview() {
   // entered equivalent range.
   const showMonthly =
     data?.periods.some(
-      (period) => period.key === 'lastYear' && period.active,
+      (period) => MONTHLY_PERIODS.has(period.key ?? '') && period.active,
     ) ?? false;
 
   // Display name for the drill-down heading — resolved from the
@@ -322,18 +332,20 @@ export default function CategoryOverview() {
               {/* The wide presets removed from the chip row —
                   clicking one applies its range immediately. */}
               <div className="d-flex flex-wrap gap-2 mb-3">
-                {(['lastYear', 'allTime'] as const).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="fin-chip"
-                    onClick={() => selectQuickRange(key)}
-                  >
-                    {t(`server:periods.${key}`, {
-                      defaultValue: key,
-                    })}
-                  </button>
-                ))}
+                {(['lastYear', 'lastCalendarYear', 'allTime'] as const).map(
+                  (key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="fin-chip"
+                      onClick={() => selectQuickRange(key)}
+                    >
+                      {t(`server:periods.${key}`, {
+                        defaultValue: key,
+                      })}
+                    </button>
+                  ),
+                )}
               </div>
               <div className="row g-2 align-items-end mb-0">
                 <div className="col-6 col-sm-auto">
@@ -792,7 +804,7 @@ function OverviewRow({
 }
 
 /**
- * The "Last year" matrix — spending per category per month, one
+ * The monthly matrix — spending per category per month, one
  * column per month of the window plus a per-category total; the
  * footer rows keep the overall spend per currency. Excluded
  * categories render muted and feed no totals, matching the main

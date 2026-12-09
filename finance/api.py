@@ -1171,10 +1171,20 @@ def category_overview(request,
     prev_month_end = month_start - timedelta(days=1)
     prev_month_start = prev_month_end.replace(day=1)
     year_start = month_start.replace(year=month_start.year - 1)
+    cal_year_start = date(today.year - 1, 1, 1)
+    cal_year_end = date(today.year - 1, 12, 31)
     presets = [
         ('This month', 'thisMonth', month_start, today),
         ('Last month', 'lastMonth', prev_month_start, prev_month_end),
         ('Last year', 'lastYear', year_start, prev_month_end),
+        # The previous calendar year, January through December —
+        # the SPA shows the per-category monthly matrix for it.
+        (
+            'Last calendar year',
+            'lastCalendarYear',
+            cal_year_start,
+            cal_year_end,
+        ),
         ('All time', 'allTime', None, None),
     ]
     current = (date_from, date_to)

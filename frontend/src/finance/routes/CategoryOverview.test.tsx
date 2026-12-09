@@ -99,6 +99,13 @@ function makeOverview(
         active: false,
       },
       {
+        label: 'Last calendar year',
+        key: 'lastCalendarYear',
+        date_from: '2023-01-01',
+        date_to: '2023-12-31',
+        active: false,
+      },
+      {
         label: 'All time',
         key: 'allTime',
         date_from: '',
@@ -313,6 +320,23 @@ describe('CategoryOverview', () => {
     );
   });
 
+  it('applies the Last calendar year range from the form', async () => {
+    mockedApiGet.mockResolvedValue(makeOverview());
+    renderOverview();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Set dates and account' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Last calendar year' }),
+    );
+    // The preset's server-computed bounds go straight into the URL.
+    await waitFor(() =>
+      expect(mockedApiGet).toHaveBeenLastCalledWith(
+        '/api/finance/categories/overview/?from=2023-01-01&to=2023-12-31',
+      ),
+    );
+  });
+
   it('renders the per-month matrix when Last year is active', async () => {
     mockedApiGet.mockResolvedValue(
       makeOverview({
@@ -377,6 +401,64 @@ describe('CategoryOverview', () => {
     expect(within(row).getByText('-120.50 EUR')).toBeInTheDocument();
     const totalRow = within(table).getByText('Total (EUR)').closest('tr')!;
     expect(within(totalRow).getByText('-20.50')).toBeInTheDocument();
+  });
+
+  it('renders the monthly matrix under Last calendar year', async () => {
+    mockedApiGet.mockResolvedValue(
+      makeOverview({
+        periods: [
+          {
+            label: 'This month',
+            key: 'thisMonth',
+            date_from: '2025-01-01',
+            date_to: '2025-01-15',
+            active: false,
+          },
+          {
+            label: 'Last calendar year',
+            key: 'lastCalendarYear',
+            date_from: '2024-01-01',
+            date_to: '2024-12-31',
+            active: true,
+          },
+        ],
+        monthly: {
+          months: ['2024-01', '2024-02'],
+          rows: [
+            {
+              category_id: 1,
+              category_name: 'Groceries',
+              category_color: '#00aa00',
+              is_excluded: false,
+              currency: 'EUR',
+              months: { '2024-01': '30.00', '2024-02': '90.50' },
+              total: '120.50',
+            },
+          ],
+          totals: {
+            EUR: {
+              months: { '2024-01': '30.00', '2024-02': '90.50' },
+              total: '120.50',
+            },
+          },
+        },
+      }),
+    );
+    renderOverview();
+    const title = await screen.findByText('Spending per month');
+    const table = title.closest('.fin-card')!.querySelector('table')!;
+    const headers = Array.from(table.querySelectorAll('th')).map(
+      (th) => th.textContent,
+    );
+    expect(headers).toEqual([
+      'Category',
+      'January 2024',
+      'February 2024',
+      'Total',
+    ]);
+    const row = within(table).getByText('Groceries').closest('tr')!;
+    expect(within(row).getByText('-90.50')).toBeInTheDocument();
+    expect(within(row).getByText('-120.50 EUR')).toBeInTheDocument();
   });
 
   it('hides the matrix outside the Last year preset', async () => {
