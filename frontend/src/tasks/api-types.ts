@@ -2089,11 +2089,12 @@ export interface components {
          * MonthlyBreakdownOut
          * @description Per-category-per-month spending matrix for the window.
          *
-         *     Shown by the SPA under the breakdown table when the "Last
-         *     year" preset is active — `months` lists every 'YYYY-MM'
-         *     column chronologically (the whole bounded window, or just
-         *     the months with data when unbounded) and `totals` keeps the
-         *     per-currency overall spending row.
+         *     Shown by the SPA under the breakdown table when a whole-month
+         *     preset ("Last year", "Last calendar year") is active —
+         *     `months` lists every 'YYYY-MM' column chronologically (the
+         *     whole bounded window, or just the months with data when
+         *     unbounded) and `totals` keeps the per-currency overall
+         *     spending row.
          */
         MonthlyBreakdownOut: {
             /** Months */

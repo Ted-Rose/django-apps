@@ -425,6 +425,7 @@
       "thisMonth": "Šis mēnesis",
       "lastMonth": "Pagājušais mēnesis",
       "lastYear": "Pēdējais gads",
+      "lastCalendarYear": "Iepriekšējais kalendārais gads",
       "allTime": "Viss laiks"
     },
     "windows": {
