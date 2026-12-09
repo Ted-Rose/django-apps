@@ -215,10 +215,11 @@ export default function CategoryOverview() {
   const accountSelectKey =
     `account-${params.account}-` + (data ? 'ready' : 'loading');
 
-  // The per-month matrix only makes sense under the "Last year"
-  // preset — a bounded twelve-month window with full month
-  // columns. Server-computed `active` also fires for a manually
-  // entered equivalent range.
+  // The per-month matrix only makes sense under the whole-month
+  // presets — bounded windows with full month columns. In January
+  // 'lastYear' and 'lastCalendarYear' coincide and both report
+  // active; the matrix renders under either. Server-computed
+  // `active` also fires for a manually entered equivalent range.
   const showMonthly =
     data?.periods.some(
       (period) => MONTHLY_PERIODS.has(period.key ?? '') && period.active,

@@ -99,10 +99,12 @@ function makeOverview(
         active: false,
       },
       {
+        // Matches lastYear's bounds because the implied fixture
+        // "today" is mid-January — the real January equivalence.
         label: 'Last calendar year',
         key: 'lastCalendarYear',
-        date_from: '2023-01-01',
-        date_to: '2023-12-31',
+        date_from: '2024-01-01',
+        date_to: '2024-12-31',
         active: false,
       },
       {
@@ -332,7 +334,7 @@ describe('CategoryOverview', () => {
     // The preset's server-computed bounds go straight into the URL.
     await waitFor(() =>
       expect(mockedApiGet).toHaveBeenLastCalledWith(
-        '/api/finance/categories/overview/?from=2023-01-01&to=2023-12-31',
+        '/api/finance/categories/overview/?from=2024-01-01&to=2024-12-31',
       ),
     );
   });

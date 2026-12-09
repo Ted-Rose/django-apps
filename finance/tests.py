@@ -2252,6 +2252,10 @@ class CategoryOverviewViewTests(TestCase):
             Decimal(monthly['totals']['EUR']['months'][month_key]),
             Decimal('10.00'),
         )
+        self.assertEqual(
+            Decimal(monthly['totals']['EUR']['total']),
+            Decimal('10.00'),
+        )
 
     def test_bare_request_defaults_to_current_month(self):
         # One transaction this month, one older — the bare URL

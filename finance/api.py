@@ -467,11 +467,12 @@ class MonthlyTotalOut(Schema):
 class MonthlyBreakdownOut(Schema):
     """Per-category-per-month spending matrix for the window.
 
-    Shown by the SPA under the breakdown table when the "Last
-    year" preset is active — `months` lists every 'YYYY-MM'
-    column chronologically (the whole bounded window, or just
-    the months with data when unbounded) and `totals` keeps the
-    per-currency overall spending row.
+    Shown by the SPA under the breakdown table when a whole-month
+    preset ("Last year", "Last calendar year") is active —
+    `months` lists every 'YYYY-MM' column chronologically (the
+    whole bounded window, or just the months with data when
+    unbounded) and `totals` keeps the per-currency overall
+    spending row.
     """
     months: List[str]
     rows: List[MonthlyRowOut]
@@ -1126,7 +1127,7 @@ def category_overview(request,
     if date_from and date_to:
         # A bounded window lists every covered month, empty ones
         # included, so the matrix always has a full year of
-        # columns under the "Last year" preset.
+        # columns under the whole-month presets.
         cursor = date_from.replace(day=1)
         end_month = date_to.replace(day=1)
         while cursor <= end_month:
@@ -1179,6 +1180,10 @@ def category_overview(request,
         ('Last year', 'lastYear', year_start, prev_month_end),
         # The previous calendar year, January through December —
         # the SPA shows the per-category monthly matrix for it.
+        # In January its bounds coincide with 'lastYear' (both
+        # then report active) — kept as a separate preset anyway:
+        # for the other eleven months it answers a different
+        # question than the rolling window.
         (
             'Last calendar year',
             'lastCalendarYear',
