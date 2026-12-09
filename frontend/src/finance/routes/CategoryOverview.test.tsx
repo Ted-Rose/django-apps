@@ -266,6 +266,9 @@ describe('CategoryOverview', () => {
     expect(
       screen.queryByRole('button', { name: 'Last year' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Last calendar year' }),
+    ).not.toBeInTheDocument();
     // The recharts donut is stubbed (jsdom renders it 0-size) but
     // the chart card is still wired into the layout — beneath the
     // breakdown table, not beside it.
@@ -484,7 +487,7 @@ describe('CategoryOverview', () => {
     expect(within(row).getByText('-120.50 EUR')).toBeInTheDocument();
   });
 
-  it('hides the matrix outside the Last year preset', async () => {
+  it('hides the matrix outside the whole-month presets', async () => {
     mockedApiGet.mockResolvedValue(
       makeOverview({
         monthly: {

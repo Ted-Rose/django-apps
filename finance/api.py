@@ -1091,9 +1091,8 @@ def category_overview(request,
 
     # Same window grouped per calendar month — the SPA's
     # whole-month-presets matrix. Spending only: groups with no
-    # outgoing money
-    # get no row; excluded categories keep a muted row but feed
-    # no totals, matching the main table.
+    # outgoing money get no row; excluded categories keep a
+    # muted row but feed no totals, matching the main table.
     monthly_grouped = (
         transactions
         .annotate(month=TruncMonth('occurrence_date'))

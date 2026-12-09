@@ -39,8 +39,7 @@ fields convey it. All time SHALL be an explicit range starting
   chips, showing the effective window in its fields plus Last
   year, Last calendar year and All time quick-range buttons
 
-#### Scenario: Last calendar year covers the previous calendar
-  year
+#### Scenario: Last calendar year covers the previous calendar year
 
 - **WHEN** the user clicks Last calendar year inside the filter
   form
