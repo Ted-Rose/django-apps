@@ -99,6 +99,15 @@ function makeOverview(
         active: false,
       },
       {
+        // Matches lastYear's bounds because the implied fixture
+        // "today" is mid-January — the real January equivalence.
+        label: 'Last calendar year',
+        key: 'lastCalendarYear',
+        date_from: '2024-01-01',
+        date_to: '2024-12-31',
+        active: false,
+      },
+      {
         label: 'All time',
         key: 'allTime',
         date_from: '',
@@ -257,6 +266,9 @@ describe('CategoryOverview', () => {
     expect(
       screen.queryByRole('button', { name: 'Last year' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Last calendar year' }),
+    ).not.toBeInTheDocument();
     // The recharts donut is stubbed (jsdom renders it 0-size) but
     // the chart card is still wired into the layout — beneath the
     // breakdown table, not beside it.
@@ -305,6 +317,44 @@ describe('CategoryOverview', () => {
       await screen.findByRole('button', { name: 'Set dates and account' }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Last year' }));
+    // The preset's server-computed bounds go straight into the URL.
+    await waitFor(() =>
+      expect(mockedApiGet).toHaveBeenLastCalledWith(
+        '/api/finance/categories/overview/?from=2024-01-01&to=2024-12-31',
+      ),
+    );
+  });
+
+  it('applies the Last calendar year range from the form', async () => {
+    // Non-January bounds so the expected URL is unambiguous —
+    // mid-year the two year presets cover different windows.
+    mockedApiGet.mockResolvedValue(
+      makeOverview({
+        periods: [
+          {
+            label: 'Last year',
+            key: 'lastYear',
+            date_from: '2024-07-01',
+            date_to: '2025-06-30',
+            active: false,
+          },
+          {
+            label: 'Last calendar year',
+            key: 'lastCalendarYear',
+            date_from: '2024-01-01',
+            date_to: '2024-12-31',
+            active: false,
+          },
+        ],
+      }),
+    );
+    renderOverview();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Set dates and account' }),
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Last calendar year' }),
+    );
     // The preset's server-computed bounds go straight into the URL.
     await waitFor(() =>
       expect(mockedApiGet).toHaveBeenLastCalledWith(
@@ -379,7 +429,65 @@ describe('CategoryOverview', () => {
     expect(within(totalRow).getByText('-20.50')).toBeInTheDocument();
   });
 
-  it('hides the matrix outside the Last year preset', async () => {
+  it('renders the monthly matrix under Last calendar year', async () => {
+    mockedApiGet.mockResolvedValue(
+      makeOverview({
+        periods: [
+          {
+            label: 'This month',
+            key: 'thisMonth',
+            date_from: '2025-01-01',
+            date_to: '2025-01-15',
+            active: false,
+          },
+          {
+            label: 'Last calendar year',
+            key: 'lastCalendarYear',
+            date_from: '2024-01-01',
+            date_to: '2024-12-31',
+            active: true,
+          },
+        ],
+        monthly: {
+          months: ['2024-01', '2024-02'],
+          rows: [
+            {
+              category_id: 1,
+              category_name: 'Groceries',
+              category_color: '#00aa00',
+              is_excluded: false,
+              currency: 'EUR',
+              months: { '2024-01': '30.00', '2024-02': '90.50' },
+              total: '120.50',
+            },
+          ],
+          totals: {
+            EUR: {
+              months: { '2024-01': '30.00', '2024-02': '90.50' },
+              total: '120.50',
+            },
+          },
+        },
+      }),
+    );
+    renderOverview();
+    const title = await screen.findByText('Spending per month');
+    const table = title.closest('.fin-card')!.querySelector('table')!;
+    const headers = Array.from(table.querySelectorAll('th')).map(
+      (th) => th.textContent,
+    );
+    expect(headers).toEqual([
+      'Category',
+      'January 2024',
+      'February 2024',
+      'Total',
+    ]);
+    const row = within(table).getByText('Groceries').closest('tr')!;
+    expect(within(row).getByText('-90.50')).toBeInTheDocument();
+    expect(within(row).getByText('-120.50 EUR')).toBeInTheDocument();
+  });
+
+  it('hides the matrix outside the whole-month presets', async () => {
     mockedApiGet.mockResolvedValue(
       makeOverview({
         monthly: {
